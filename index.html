@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Peluches tejidos a mano con mucho cariño. Descubre piezas únicas de crochet."
+    />
+    <title>Peluchitos | Peluches de crochet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Peluchitos</h1>
+          <p>
+            Peluches de crochet hechos a mano, listos para convertirse en tu
+            compañero favorito o en un regalo inolvidable.
+          </p>
+          <a class="button button-dark" href="#catalogo">Explorar el catálogo <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art">
+          <img
+            class="hero-photo"
+            src="hero-yoshi.png"
+            alt="Peluche tejido de crochet verde, con pancita blanca y detalles naranjas"
+          />
+        </div>
+      </section>
+
+      <section class="catalog-section" id="catalogo">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Un mundo de ternura</span>
+            <h2>Conoce a tu próximo <em>favorito</em></h2>
+          </div>
+          <div class="section-actions">
+            <p>Cada pieza tiene su propia personalidad.<br />¿Cuál se irá contigo?</p>
+            <button
+              class="cart-toggle"
+              id="cart-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="cart-panel"
+            >
+              <span aria-hidden="true">🛒</span>
+              <span>Carrito</span>
+              <span class="cart-count" id="cart-count">0</span>
+              <span class="cart-total" id="cart-total">$0 MXN</span>
+            </button>
+          </div>
+        </div>
+
+        <section class="cart-panel" id="cart-panel" aria-label="Carrito de compras" hidden>
+          <div class="cart-panel-heading">
+            <h3>Tu carrito</h3>
+            <button class="cart-close" id="cart-close" type="button">Cerrar</button>
+          </div>
+          <p class="cart-empty" id="cart-empty">Aún no agregas peluchitos. ♡</p>
+          <div class="cart-items" id="cart-items"></div>
+          <div class="cart-summary">
+            <span>Subtotal</span>
+            <strong id="cart-subtotal">$0 MXN</strong>
+          </div>
+          <a
+            class="quote-button is-disabled"
+            id="quote-button"
+            aria-disabled="true"
+            tabindex="-1"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Cotizar por WhatsApp</a>
+          <button class="cart-clear" id="cart-clear" type="button" disabled>Vaciar carrito</button>
+        </section>
+        <p class="cart-status" id="cart-status" role="status" aria-live="polite"></p>
+
+        <div class="catalog-tools">
+          <div class="filter-list" role="group" aria-label="Filtrar por categoría">
+            <button class="filter-button is-active" type="button" data-category="todos" aria-pressed="true">Todos</button>
+            <button class="filter-button" type="button" data-category="animalitos" aria-pressed="false">Animalitos</button>
+            <button class="filter-button" type="button" data-category="fantasia" aria-pressed="false">Fantasía</button>
+            <button class="filter-button" type="button" data-category="mini" aria-pressed="false">Mini amiguitos</button>
+          </div>
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="product-search" type="search" placeholder="Buscar un peluche..." aria-label="Buscar peluches" />
+          </label>
+        </div>
+
+        <div class="product-grid" id="product-grid" aria-live="polite"></div>
+        <p class="empty-state" id="empty-state" hidden>No encontramos peluches con ese nombre. Prueba otra búsqueda. ♡</p>
+      </section>
+
+      <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-dialog-title">
+        <div class="product-dialog-layout">
+          <button
+            class="product-dialog-close"
+            id="product-dialog-close"
+            type="button"
+            aria-label="Cerrar detalle del peluche"
+          >×</button>
+          <div class="product-dialog-visual" id="product-dialog-visual">
+            <img class="product-dialog-photo" id="product-dialog-photo" alt="" hidden />
+            <span class="product-dialog-emoji" id="product-dialog-emoji" aria-hidden="true" hidden></span>
+          </div>
+          <div class="product-dialog-info">
+            <span class="eyebrow" id="product-dialog-category"></span>
+            <h2 id="product-dialog-title"></h2>
+            <p class="product-dialog-price" id="product-dialog-price"></p>
+          </div>
+        </div>
+      </dialog>
+
+      <section class="story-section" id="historia">
+        <div class="story-art" aria-hidden="true">
+          <span class="story-flower flower-a">✿</span>
+          <span class="story-flower flower-b">✳</span>
+          <span class="story-emoji">🧶</span>
+        </div>
+        <div class="story-copy">
+          <span class="eyebrow">Un poquito sobre nosotros</span>
+          <h2>Las cosas bonitas<br />llevan <em>tiempo.</em></h2>
+          <p>
+            Cada peluche nace de un ovillo, una aguja y muchas ganas de
+            regalar alegría. Ninguno es exactamente igual a otro: esa es la
+            magia de lo hecho a mano.
+          </p>
+          <a class="text-link" href="#catalogo">Descubre nuestras creaciones <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span class="footer-copy">© 2026 Peluchitos</span>
+    </footer>
+  </body>
+</html>
