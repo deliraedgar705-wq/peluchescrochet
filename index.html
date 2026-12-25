@@ -18,6 +18,10 @@
     <script src="app.js" defer></script>
   </head>
   <body>
+    <div class="coverage-banner" role="note">
+      <strong>Atención: por el momento solo GDL</strong>
+      <span>Actualmente atendemos únicamente en Guadalajara (GDL).</span>
+    </div>
     <main>
       <section class="hero">
         <div class="hero-copy">
@@ -26,6 +30,10 @@
             Peluches de crochet hechos a mano, listos para convertirse en tu
             compañero favorito o en un regalo inolvidable.
           </p>
+          <div class="hero-note">
+            <div class="note-avatars" aria-hidden="true"><i>📍</i></div>
+            <span><strong>Por el momento, atendemos únicamente en Guadalajara (GDL).</strong></span>
+          </div>
           <a class="button button-dark" href="#catalogo">Explorar el catálogo <span aria-hidden="true">↓</span></a>
         </div>
         <div class="hero-art">
@@ -38,6 +46,13 @@
       </section>
 
       <section class="catalog-section" id="catalogo">
+        <div class="coverage-notice" role="note">
+          <span aria-hidden="true">📍</span>
+          <div>
+            <strong>Servicio disponible solo en GDL</strong>
+            <p>Por ahora no realizamos entregas fuera de Guadalajara (GDL).</p>
+          </div>
+        </div>
         <div class="section-heading">
           <div>
             <span class="eyebrow">Un mundo de ternura</span>
@@ -71,6 +86,7 @@
             <span>Subtotal</span>
             <strong id="cart-subtotal">$0 MXN</strong>
           </div>
+          <p class="cart-coverage"><strong>Importante:</strong> cotizaciones y entregas disponibles únicamente en Guadalajara (GDL).</p>
           <a
             class="quote-button is-disabled"
             id="quote-button"
@@ -140,6 +156,7 @@
     </main>
 
     <footer class="site-footer">
+      <p class="footer-coverage">Peluchitos atiende de momento solo en Guadalajara (GDL).</p>
       <span class="footer-copy">© 2026 Peluchitos</span>
     </footer>
   </body>

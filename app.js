@@ -1,4 +1,4 @@
-const products = [
+const defaultProducts = [
   { id: "corderito-nube", name: "Corderito Nube", category: "animalitos", label: "Nuevo", emoji: "🐑", image: "corderito.png", price: 380, tone: "pink" },
   { id: "snoopy-flores", name: "Snoopy con Flores", category: "animalitos", label: "", emoji: "🐶", image: "snoopy-crochet.png", price: 420, tone: "green" },
   { id: "link-aventurero", name: "Link Aventurero", category: "fantasia", label: "", emoji: "🗡️", image: "link-crochet.png", price: 350, tone: "yellow" },
@@ -8,6 +8,29 @@ const products = [
   { id: "osito-tortuguita", name: "Osito y Tortuguita", category: "animalitos", label: "Nuevo", emoji: "🐻", image: "osito-tortuguita.png", price: 430, tone: "green" },
   { id: "abejita-mini", name: "Abejita Mini", category: "mini", label: "", emoji: "🐝", image: "abejita.png", imageBackground: "dark", price: 220, tone: "dark" },
 ];
+
+const productsStorageKey = "peluchitos-products-v1";
+
+function loadProducts() {
+  try {
+    const savedProducts = localStorage.getItem(productsStorageKey);
+    if (!savedProducts) return defaultProducts;
+
+    const parsedProducts = JSON.parse(savedProducts);
+    if (!Array.isArray(parsedProducts)) return defaultProducts;
+
+    return parsedProducts.filter((product) => (
+      product
+      && typeof product.id === "string"
+      && typeof product.name === "string"
+      && Number.isFinite(Number(product.price))
+    ));
+  } catch (error) {
+    return defaultProducts;
+  }
+}
+
+const products = loadProducts();
 
 const cartStorageKey = "peluchitos-cart-v1";
 const categoryLabels = {
