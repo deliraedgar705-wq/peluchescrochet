@@ -8,81 +8,111 @@
     <script src="admin.js" defer></script>
   </head>
   <body>
-    <header class="admin-header">
-      <div>
-        <a class="back-link" href="index.html">← Ver página pública</a>
-        <h1>Administración de Peluchitos</h1>
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="Ir a la página pública">
+        <span>🧶</span>
+        <strong>Peluchitos</strong>
+      </a>
+      <nav aria-label="Navegación administrativa">
+        <a class="nav-link is-active" href="#catalogo">Catálogo</a>
+        <a class="nav-link" href="index.html" target="_blank" rel="noopener">Ver sitio público ↗</a>
+      </nav>
+      <div class="sidebar-note">
+        <strong>Modo local</strong>
+        <p>Los cambios se guardan en este navegador. No reemplaza una administración segura en línea.</p>
       </div>
-      <button id="reset-products" class="button button-secondary" type="button">Restaurar catálogo</button>
-    </header>
+    </aside>
 
-    <main class="admin-layout">
-      <aside class="notice">
-        <strong>Versión demostrativa local</strong>
-        <p>
-          Este panel guarda los cambios en este navegador. No es seguro para administrar
-          el sitio público por varias personas: las claves de navegador pueden borrarse y
-          no existe autenticación real.
-        </p>
-        <p>
-          Para terceros reales se necesita publicar el catálogo en un servidor, usar cuentas
-          con permisos y proteger el panel con inicio de sesión.
-        </p>
-        <h2>Gestión recomendada</h2>
-        <ol>
-          <li>Propietario: altas, precios y eliminación.</li>
-          <li>Administradores: catálogo y contenidos.</li>
-          <li>Terceros limitados: actualizaciones de disponibilidad o precios.</li>
-        </ol>
-      </aside>
-
-      <section class="workspace">
-        <form id="product-form" class="product-form">
-          <input id="product-id" type="hidden" />
-          <label>Nombre<input id="product-name" required /></label>
-          <label>Precio (MXN)<input id="product-price" type="number" min="0" required /></label>
-          <label>Imagen o ruta
-            <input id="product-image" placeholder="corderito.png" />
-          </label>
-          <label>Categoría
-            <select id="product-category">
-              <option value="animalitos">Animalitos</option>
-              <option value="fantasia">Fantasía</option>
-              <option value="mini">Mini amiguitos</option>
-            </select>
-          </label>
-          <label>Etiqueta<input id="product-label" placeholder="Nuevo" /></label>
-          <label>Emoji<input id="product-emoji" placeholder="🐑" /></label>
-          <label>Estilo
-            <select id="product-tone">
-              <option value="pink">Rosa</option>
-              <option value="green">Verde</option>
-              <option value="yellow">Amarillo</option>
-              <option value="lilac">Lila</option>
-              <option value="peach">Durazno</option>
-              <option value="dark">Oscuro</option>
-            </select>
-          </label>
-          <div class="form-actions">
-            <button class="button" type="submit" id="save-product">Guardar producto</button>
-            <button class="button button-secondary" id="cancel-edit" type="button" hidden>Cancelar edición</button>
-          </div>
-        </form>
-
-        <p id="admin-status" class="status" role="status" aria-live="polite"></p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Producto</th>
-                <th>Categoría</th>
-                <th>Precio</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="product-list"></tbody>
-          </table>
+    <main class="main">
+      <header class="page-header">
+        <div>
+          <span class="eyebrow">Panel administrativo</span>
+          <h1>Catálogo de productos</h1>
+          <p>Agrega, busca y actualiza tus peluchitos.</p>
         </div>
+        <button class="button" id="new-product" type="button">+ Nuevo producto</button>
+      </header>
+
+      <section class="stats" aria-label="Resumen del catálogo">
+        <article><span>Productos</span><strong id="stat-total">0</strong></article>
+        <article><span>Categorías</span><strong id="stat-categories">0</strong></article>
+        <article><span>Valor promedio</span><strong id="stat-average">$0 MXN</strong></article>
+      </section>
+
+      <section class="catalog-layout" id="catalogo">
+        <section class="catalog-card">
+          <div class="section-heading">
+            <div>
+              <h2>Productos</h2>
+              <span id="catalog-count">0 productos</span>
+            </div>
+            <label class="search">
+              <span aria-hidden="true">⌕</span>
+              <input id="product-search" type="search" placeholder="Buscar producto..." />
+            </label>
+          </div>
+          <div id="product-list" class="product-list"></div>
+          <p id="empty-state" class="empty-state" hidden>No hay productos que coincidan con la búsqueda.</p>
+        </section>
+
+        <aside class="editor-card" id="editor">
+          <div class="editor-heading">
+            <div>
+              <span class="eyebrow" id="editor-eyebrow">Nuevo producto</span>
+              <h2 id="editor-title">Agregar peluche</h2>
+            </div>
+            <button id="cancel-edit" class="icon-button" type="button" aria-label="Cancelar edición" hidden>×</button>
+          </div>
+
+          <form id="product-form">
+            <input id="product-id" type="hidden" />
+            <label>Nombre
+              <input id="product-name" required placeholder="Ej. Corderito Nube" />
+            </label>
+            <div class="field-row">
+              <label>Precio (MXN)
+                <input id="product-price" type="number" min="0" required placeholder="380" />
+              </label>
+              <label>Categoría
+                <select id="product-category">
+                  <option value="animalitos">Animalitos</option>
+                  <option value="fantasia">Fantasía</option>
+                  <option value="mini">Mini amiguitos</option>
+                </select>
+              </label>
+            </div>
+            <label>Imagen
+              <input id="product-image" placeholder="corderito.png" />
+              <small>Escribe el nombre de una imagen ya subida al proyecto.</small>
+            </label>
+            <div class="field-row">
+              <label>Etiqueta
+                <input id="product-label" placeholder="Nuevo" />
+              </label>
+              <label>Emoji
+                <input id="product-emoji" placeholder="🐑" />
+              </label>
+            </div>
+            <label>Color de tarjeta
+              <select id="product-tone">
+                <option value="pink">Rosa</option>
+                <option value="green">Verde</option>
+                <option value="yellow">Amarillo</option>
+                <option value="lilac">Lila</option>
+                <option value="peach">Durazno</option>
+                <option value="dark">Oscuro</option>
+              </select>
+            </label>
+            <button class="button save-button" type="submit" id="save-product">Guardar producto</button>
+          </form>
+          <p id="admin-status" class="status" role="status" aria-live="polite"></p>
+        </aside>
+      </section>
+
+      <section class="safety-note">
+        <strong>Antes de administrar por una cuenta pública</strong>
+        <p>Este panel necesita inicio de sesión, permisos y base de datos compartida para trabajar de forma segura con terceros.</p>
+        <button id="reset-products" class="text-button" type="button">Restaurar catálogo original</button>
       </section>
     </main>
   </body>
