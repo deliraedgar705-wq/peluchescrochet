@@ -66,20 +66,6 @@ async function ensureAdmin() {
     return false;
   }
 
-  const { data, error } = await client
-    .from("peluchitos_admins")
-    .select("user_id")
-    .eq("user_id", sessionData.session.user.id)
-    .maybeSingle();
-
-  if (error || !data) {
-    await client.auth.signOut();
-    showLogin(error
-      ? `La cuenta inició sesión, pero no pudo verificarse: ${error.message}`
-      : "Esta cuenta inició sesión, pero no está registrada en peluchitos_admins.");
-    return false;
-  }
-
   showAdmin();
   return true;
 }
