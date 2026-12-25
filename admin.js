@@ -1,27 +1,19 @@
-const storageKey = "peluchitos-products-v1";
+const client = window.supabase.createClient(
+  window.PELUCHITOS_SUPABASE_URL,
+  window.PELUCHITOS_SUPABASE_PUBLISHABLE_KEY,
+);
 
-const defaultProducts = [
-  { id: "corderito-nube", name: "Corderito Nube", category: "animalitos", label: "Nuevo", emoji: "🐑", image: "corderito.png", price: 380, tone: "pink" },
-  { id: "snoopy-flores", name: "Snoopy con Flores", category: "animalitos", label: "", emoji: "🐶", image: "snoopy-crochet.png", price: 420, tone: "green" },
-  { id: "link-aventurero", name: "Link Aventurero", category: "fantasia", label: "", emoji: "🗡️", image: "link-crochet.png", price: 350, tone: "yellow" },
-  { id: "kirby-estrellita", name: "Kirby Rosa", category: "fantasia", label: "", emoji: "⭐", image: "kirby-crochet.png", price: 490, tone: "lilac" },
-  { id: "yoshi-verde", name: "Yoshi Verde", category: "fantasia", label: "", emoji: "🦖", image: "hero-yoshi.png", price: 390, tone: "peach" },
-  { id: "muneca-nocturna", name: "Muñequita Nocturna", category: "fantasia", label: "Nuevo", emoji: "🖤", image: "muneca-nocturna.png", price: 460, tone: "lilac" },
-  { id: "osito-tortuguita", name: "Osito y Tortuguita", category: "animalitos", label: "Nuevo", emoji: "🐻", image: "osito-tortuguita.png", price: 430, tone: "green" },
-  { id: "abejita-mini", name: "Abejita Mini", category: "mini", label: "", emoji: "🐝", image: "abejita.png", imageBackground: "dark", price: 220, tone: "dark" },
-];
-
-const categoryLabels = {
-  animalitos: "Animalitos",
-  fantasia: "Fantasía",
-  mini: "Mini amiguitos",
-};
+const loginScreen = document.querySelector("#login-screen");
+const adminApp = document.querySelector("#admin-app");
+const loginForm = document.querySelector("#login-form");
+const loginStatus = document.querySelector("#login-status");
 
 const form = document.querySelector("#product-form");
 const idInput = document.querySelector("#product-id");
+const imagePathInput = document.querySelector("#product-image-path");
+const imageFileInput = document.querySelector("#product-image-file");
 const nameInput = document.querySelector("#product-name");
 const priceInput = document.querySelector("#product-price");
-const imageInput = document.querySelector("#product-image");
 const categoryInput = document.querySelector("#product-category");
 const labelInput = document.querySelector("#product-label");
 const emojiInput = document.querySelector("#product-emoji");
@@ -33,18 +25,13 @@ const saveButton = document.querySelector("#save-product");
 const cancelButton = document.querySelector("#cancel-edit");
 const emptyState = document.querySelector("#empty-state");
 
-function loadProducts() {
-  try {
-    const saved = localStorage.getItem(storageKey);
-    if (!saved) return structuredClone(defaultProducts);
-    const parsed = JSON.parse(saved);
-    return Array.isArray(parsed) ? parsed : structuredClone(defaultProducts);
-  } catch (error) {
-    return structuredClone(defaultProducts);
-  }
-}
+const categoryLabels = {
+  animalitos: "Animalitos",
+  fantasia: "Fantasía",
+  mini: "Mini amiguitos",
+};
 
-let products = loadProducts();
+let products = [];
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -58,6 +45,58 @@ function escapeHtml(value) {
 
 function formatPrice(price) {
   return `$${Number(price).toLocaleString("es-MX")} MXN`;
+}
+
+function showAdmin() {
+  loginScreen.hidden = true;
+  adminApp.hidden = false;
+  loadProducts();
+}
+
+function showLogin(message = "") {
+  loginScreen.hidden = false;
+  adminApp.hidden = true;
+  loginStatus.textContent = message;
+}
+
+async function ensureAdmin() {
+  const { data: sessionData } = await client.auth.getSession();
+  if (!sessionData.session) return false;
+
+  const { data, error } = await client
+    .from("peluchitos_admins")
+    .select("user_id")
+    .eq("user_id", sessionData.session.user.id)
+    .maybeSingle();
+
+  if (error || !data) {
+    await client.auth.signOut();
+    showLogin("Esta cuenta no está autorizada como administradora.");
+    return false;
+  }
+
+  showAdmin();
+  return true;
+}
+
+document.querySelector("#logout-button").addEventListener("click", async () => {
+  await client.auth.signOut();
+  showLogin();
+});
+
+async function loadProducts() {
+  const { data, error } = await client
+    .from("peluchitos_products")
+    .select("*")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    status.textContent = `No se pudo cargar el catálogo: ${error.message}`;
+    return;
+  }
+
+  products = data || [];
+  render();
 }
 
 function updateStats() {
@@ -76,14 +115,15 @@ function render() {
     || (categoryLabels[product.category] || product.category).toLocaleLowerCase("es").includes(query)
   ));
 
-  document.querySelector("#catalog-count").textContent = `${visibleProducts.length} ${visibleProducts.length === 1 ? "producto" : "productos"}`;
+  document.querySelector("#catalog-count").textContent =
+    `${visibleProducts.length} ${visibleProducts.length === 1 ? "producto" : "productos"}`;
   emptyState.hidden = visibleProducts.length > 0;
 
   productList.innerHTML = visibleProducts.map((product) => `
     <article class="product-row">
       <div class="product-thumb">
-        ${product.image
-          ? `<img src="${escapeHtml(product.image)}" alt="" />`
+        ${product.image_path
+          ? `<img src="${escapeHtml(product.image_path)}" alt="" />`
           : `<span>${escapeHtml(product.emoji || "🧶")}</span>`}
       </div>
       <div class="product-info">
@@ -104,46 +144,86 @@ function render() {
 function resetForm() {
   form.reset();
   idInput.value = "";
+  imagePathInput.value = "";
   saveButton.textContent = "Guardar producto";
   document.querySelector("#editor-eyebrow").textContent = "Nuevo producto";
   document.querySelector("#editor-title").textContent = "Agregar peluche";
   cancelButton.hidden = true;
 }
 
-function saveProducts(message) {
-  localStorage.setItem(storageKey, JSON.stringify(products));
-  status.textContent = message;
-  render();
+async function uploadImage(file) {
+  if (!file) return imagePathInput.value || null;
+
+  const safeName = file.name.toLowerCase().replace(/[^a-z0-9.-]/g, "-");
+  const path = `products/${Date.now()}-${safeName}`;
+  const { error } = await client.storage
+    .from("peluchitos-images")
+    .upload(path, file, { upsert: false });
+
+  if (error) throw error;
+
+  const { data } = client.storage.from("peluchitos-images").getPublicUrl(path);
+  return data.publicUrl;
 }
 
-form.addEventListener("submit", (event) => {
+loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const existingId = idInput.value;
-  const product = {
-    id: existingId || `producto-${Date.now()}`,
-    name: nameInput.value.trim(),
-    price: Number(priceInput.value),
-    image: imageInput.value.trim(),
-    category: categoryInput.value,
-    label: labelInput.value.trim(),
-    emoji: emojiInput.value.trim(),
-    tone: toneInput.value,
-  };
+  loginStatus.textContent = "Iniciando sesión...";
+  const { error } = await client.auth.signInWithPassword({
+    email: document.querySelector("#login-email").value,
+    password: document.querySelector("#login-password").value,
+  });
 
-  if (!product.name || !Number.isFinite(product.price) || product.price < 0) {
-    status.textContent = "Completa el nombre y un precio válido.";
+  if (error) {
+    loginStatus.textContent = "No se pudo iniciar sesión.";
     return;
   }
 
-  products = existingId
-    ? products.map((item) => item.id === existingId ? product : item)
-    : [...products, product];
-
-  resetForm();
-  saveProducts(existingId ? "Producto actualizado." : "Producto agregado.");
+  loginStatus.textContent = "";
+  ensureAdmin();
 });
 
-productList.addEventListener("click", (event) => {
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  saveButton.disabled = true;
+  status.textContent = "Guardando...";
+
+  try {
+    const editing = Boolean(idInput.value);
+    const imagePath = await uploadImage(imageFileInput.files[0]);
+    const product = {
+      name: nameInput.value.trim(),
+      price: Number(priceInput.value),
+      category: categoryInput.value,
+      label: labelInput.value.trim(),
+      emoji: emojiInput.value.trim(),
+      tone: toneInput.value,
+      image_path: imagePath,
+      active: true,
+      updated_at: new Date().toISOString(),
+    };
+
+    if (!product.name || !Number.isFinite(product.price) || product.price < 0) {
+      throw new Error("Completa el nombre y un precio válido.");
+    }
+
+    const query = idInput.value
+      ? client.from("peluchitos_products").update(product).eq("id", idInput.value)
+      : client.from("peluchitos_products").insert(product);
+    const { error } = await query;
+    if (error) throw error;
+
+    resetForm();
+    status.textContent = editing ? "Producto actualizado." : "Producto agregado.";
+    await loadProducts();
+  } catch (error) {
+    status.textContent = error.message || "No se pudo guardar el producto.";
+  } finally {
+    saveButton.disabled = false;
+  }
+});
+
+productList.addEventListener("click", async (event) => {
   const editButton = event.target.closest("[data-edit]");
   const deleteButton = event.target.closest("[data-delete]");
 
@@ -151,9 +231,9 @@ productList.addEventListener("click", (event) => {
     const product = products.find((item) => item.id === editButton.dataset.edit);
     if (!product) return;
     idInput.value = product.id;
+    imagePathInput.value = product.image_path || "";
     nameInput.value = product.name;
     priceInput.value = product.price;
-    imageInput.value = product.image || "";
     categoryInput.value = product.category;
     labelInput.value = product.label || "";
     emojiInput.value = product.emoji || "";
@@ -166,9 +246,19 @@ productList.addEventListener("click", (event) => {
     nameInput.focus();
   }
 
-  if (deleteButton && window.confirm(`¿Eliminar "${deleteButton.closest(".product-row").querySelector(".product-info strong").textContent}" del catálogo?`)) {
-    products = products.filter((item) => item.id !== deleteButton.dataset.delete);
-    saveProducts("Producto eliminado.");
+  if (deleteButton && window.confirm("¿Eliminar este producto del catálogo?")) {
+    const { error } = await client
+      .from("peluchitos_products")
+      .delete()
+      .eq("id", deleteButton.dataset.delete);
+
+    if (error) {
+      status.textContent = `No se pudo eliminar: ${error.message}`;
+      return;
+    }
+
+    status.textContent = "Producto eliminado.";
+    await loadProducts();
   }
 });
 
@@ -182,12 +272,7 @@ document.querySelector("#new-product").addEventListener("click", () => {
 });
 
 document.querySelector("#reset-products").addEventListener("click", () => {
-  if (!window.confirm("¿Restaurar el catálogo original? Se perderán los cambios guardados en este navegador.")) return;
-  products = structuredClone(defaultProducts);
-  localStorage.removeItem(storageKey);
-  resetForm();
-  render();
-  status.textContent = "Catálogo restaurado.";
+  status.textContent = "La restauración automática local fue deshabilitada. Administra los productos desde Supabase.";
 });
 
-render();
+ensureAdmin();

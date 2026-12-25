@@ -5,9 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Administración | Peluchitos</title>
     <link rel="stylesheet" href="admin.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
     <script src="admin.js" defer></script>
   </head>
   <body>
+    <section class="login" id="login-screen">
+      <form id="login-form" class="login-card">
+        <span class="eyebrow">Acceso administrativo</span>
+        <h1>Peluchitos</h1>
+        <p>Inicia sesión con tu cuenta administradora de Supabase.</p>
+        <label>Correo electrónico
+          <input id="login-email" type="email" required autocomplete="email" />
+        </label>
+        <label>Contraseña
+          <input id="login-password" type="password" required autocomplete="current-password" />
+        </label>
+        <button class="button" type="submit">Entrar</button>
+        <p id="login-status" class="status" role="status"></p>
+      </form>
+    </section>
+
+    <div id="admin-app" hidden>
     <aside class="sidebar">
       <a class="brand" href="index.html" aria-label="Ir a la página pública">
         <span>🧶</span>
@@ -16,10 +35,11 @@
       <nav aria-label="Navegación administrativa">
         <a class="nav-link is-active" href="#catalogo">Catálogo</a>
         <a class="nav-link" href="index.html" target="_blank" rel="noopener">Ver sitio público ↗</a>
+        <button class="nav-link logout-button" id="logout-button" type="button">Cerrar sesión</button>
       </nav>
       <div class="sidebar-note">
-        <strong>Modo local</strong>
-        <p>Los cambios se guardan en este navegador. No reemplaza una administración segura en línea.</p>
+        <strong>Supabase conectado</strong>
+        <p>Los cambios se guardan en la base de datos y están protegidos por inicio de sesión.</p>
       </div>
     </aside>
 
@@ -66,6 +86,7 @@
 
           <form id="product-form">
             <input id="product-id" type="hidden" />
+            <input id="product-image-path" type="hidden" />
             <label>Nombre
               <input id="product-name" required placeholder="Ej. Corderito Nube" />
             </label>
@@ -82,8 +103,8 @@
               </label>
             </div>
             <label>Imagen
-              <input id="product-image" placeholder="corderito.png" />
-              <small>Escribe el nombre de una imagen ya subida al proyecto.</small>
+              <input id="product-image-file" type="file" accept="image/png,image/jpeg,image/webp" />
+              <small>Se subirá al bucket peluchitos-images.</small>
             </label>
             <div class="field-row">
               <label>Etiqueta
@@ -115,5 +136,6 @@
         <button id="reset-products" class="text-button" type="button">Restaurar catálogo original</button>
       </section>
     </main>
+    </div>
   </body>
 </html>

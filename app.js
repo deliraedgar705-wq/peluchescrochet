@@ -228,6 +228,43 @@ function changeCartQuantity(productId, change) {
 
 let cart = readCart();
 
+async function syncProductsFromSupabase() {
+  if (!window.supabase || !window.PELUCHITOS_SUPABASE_URL || !window.PELUCHITOS_SUPABASE_PUBLISHABLE_KEY) {
+    return;
+  }
+
+  try {
+    const client = window.supabase.createClient(
+      window.PELUCHITOS_SUPABASE_URL,
+      window.PELUCHITOS_SUPABASE_PUBLISHABLE_KEY,
+    );
+    const { data, error } = await client
+      .from("peluchitos_products")
+      .select("id,name,price,category,label,emoji,tone,image_path")
+      .eq("active", true)
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    const mappedProducts = data.map((product) => ({
+      id: product.id,
+      name: product.name,
+      category: product.category,
+      label: product.label || "",
+      emoji: product.emoji || "",
+      image: product.image_path || "",
+      price: Number(product.price),
+      tone: product.tone || "pink",
+    }));
+
+    products.splice(0, products.length, ...mappedProducts);
+    renderProducts();
+    renderCart();
+  } catch (error) {
+    console.warn("No se pudo sincronizar el catálogo con Supabase.", error);
+  }
+}
+
 function renderProducts() {
   const searchTerm = searchInput.value.trim().toLocaleLowerCase("es");
   const visibleProducts = products.filter((product) => {
@@ -350,3 +387,4 @@ filterButtons.forEach((button) => {
 searchInput.addEventListener("input", renderProducts);
 renderProducts();
 renderCart();
+syncProductsFromSupabase();
