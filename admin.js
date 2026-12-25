@@ -50,12 +50,16 @@ function formatPrice(price) {
 function showAdmin() {
   loginScreen.hidden = true;
   adminApp.hidden = false;
+  loginScreen.classList.add("is-hidden");
+  adminApp.classList.remove("is-hidden");
   loadProducts();
 }
 
 function showLogin(message = "") {
   loginScreen.hidden = false;
   adminApp.hidden = true;
+  loginScreen.classList.remove("is-hidden");
+  adminApp.classList.add("is-hidden");
   loginStatus.textContent = message;
 }
 
@@ -174,7 +178,7 @@ loginForm.addEventListener("submit", async (event) => {
   }
 
   loginStatus.textContent = "";
-  await ensureAdmin();
+  showAdmin();
 });
 
 form.addEventListener("submit", async (event) => {

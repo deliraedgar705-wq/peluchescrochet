@@ -43,6 +43,7 @@ body {
 .login-card > p { margin: 0; color: var(--muted); font-size: 13px; }
 #login-status { color: #a84d4d; }
 #admin-app[hidden] { display: none; }
+.is-hidden { display: none !important; }
 
 .sidebar {
   position: fixed;
