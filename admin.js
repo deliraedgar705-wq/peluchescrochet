@@ -61,7 +61,10 @@ function showLogin(message = "") {
 
 async function ensureAdmin() {
   const { data: sessionData } = await client.auth.getSession();
-  if (!sessionData.session) return false;
+  if (!sessionData.session) {
+    showLogin("No se encontró una sesión activa.");
+    return false;
+  }
 
   const { data, error } = await client
     .from("peluchitos_admins")
@@ -71,7 +74,9 @@ async function ensureAdmin() {
 
   if (error || !data) {
     await client.auth.signOut();
-    showLogin("Esta cuenta no está autorizada como administradora.");
+    showLogin(error
+      ? `La cuenta inició sesión, pero no pudo verificarse: ${error.message}`
+      : "Esta cuenta inició sesión, pero no está registrada en peluchitos_admins.");
     return false;
   }
 
@@ -169,18 +174,21 @@ async function uploadImage(file) {
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   loginStatus.textContent = "Iniciando sesión...";
+  const email = document.querySelector("#login-email").value.trim();
+  const password = document.querySelector("#login-password").value;
   const { error } = await client.auth.signInWithPassword({
-    email: document.querySelector("#login-email").value,
-    password: document.querySelector("#login-password").value,
+    email,
+    password,
   });
 
   if (error) {
-    loginStatus.textContent = "No se pudo iniciar sesión.";
+    loginStatus.textContent = `No se pudo iniciar sesión: ${error.message}`;
+    console.error("Supabase sign-in error:", error);
     return;
   }
 
   loginStatus.textContent = "";
-  ensureAdmin();
+  await ensureAdmin();
 });
 
 form.addEventListener("submit", async (event) => {
